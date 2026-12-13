@@ -2,6 +2,7 @@
 const express = require("express");
 const mysql = require("mysql2/promise");
 const dotenv = require("dotenv");
+const cors = require("cors");
 dotenv.config();
 
 // ! step 2: initialize express
@@ -10,6 +11,7 @@ const app = express();
 // ! step 9 : middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+app.use(cors());
 
 // ! step 3: database configuration
 const myDbConnection = mysql.createPool({

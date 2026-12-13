@@ -80,6 +80,107 @@ app.post("/createUser", async (req, res) => {
   }
 });
 
+// ! step 10: get inserted data
+app.get("/getAllUsers", async (req, res) => {
+  try {
+    let getAllUsersQuery = `
+      SELECT * FROM userInfo
+    `;
+
+    // ^ for ASC or DSC
+    // * SELECT * from userInfo ORDER BY user_id ASC
+    // * SELECT * from userInfo ORDER BY user_id DEC
+
+    const [result] = await myDbConnection.query(getAllUsersQuery);
+    res.send(result);
+  } catch (error) {
+    console.log(error);
+  }
+});
+
+// ! Step 11: update data
+app.patch("/user/:user_id", async (req, res) => {
+  try {
+    const { user_id } = req.params;
+    const { user_group } = req.body;
+
+    let updateQuery = `
+      UPDATE userInfo
+      SET user_group = ?
+      WHERE user_id = ?
+    `;
+
+    const [result] = await myDbConnection.query(updateQuery, [
+      user_group,
+      user_id,
+    ]);
+    console.log(result);
+    if (result.affectedRows === 0) {
+      res.send("user not found!");
+    }
+    {
+      res.send(`your  group is  updated successfully!`);
+    }
+  } catch (error) {
+    console.log(error);
+  }
+});
+
+// ! step 12 : to update the whole thing (updating the whole thing)
+app.put("/user/:user_id", async (req, res) => {
+  try {
+    const { user_id } = req.params;
+
+    const { firstName, lastName, email, batch, group, course } = req.body;
+
+    let updateQuery = `
+      UPDATE userInfo
+      SET
+        user_first_name = ?,
+        user_last_name = ?,
+        user_email = ?,
+        user_batch = ?,
+        user_group = ?,
+        user_course = ?
+      WHERE user_id = ?
+    `;
+
+    const [result] = await myDbConnection.query(updateQuery, [
+      firstName,
+      lastName,
+      email,
+      batch,
+      group,
+      course,
+      user_id,
+    ]);
+
+    if (result.affectedRows === 0) {
+      return res.status(404).send("User not found");
+    }
+
+    res.send("User updated successfully");
+  } catch (err) {
+    console.log(err);
+    res.status(500).send("Error updating user");
+  }
+});
+
+app.delete("/user/:user_id", async (req, res) => {
+  try {
+    const { user_id } = req.params;
+    let deleteQuery = `
+      DELETE FROM userInfo
+      WHERE user_id = ?
+    `;
+
+    const [result] = await myDbConnection.query(deleteQuery, [user_id]);
+    res.send("user deleted successfully");
+  } catch (error) {
+    console.log(error);
+  }
+});
+
 //! step 4 : sever and db connection setup
 async function startServer() {
   try {

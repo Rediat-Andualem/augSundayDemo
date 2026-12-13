@@ -1,6 +1,8 @@
 // ! step 1: import packages
 const express = require("express");
 const mysql = require("mysql2/promise");
+const dotenv = require("dotenv");
+dotenv.config();
 
 // ! step 2: initialize express
 const app = express();
@@ -11,10 +13,10 @@ app.use(express.json());
 
 // ! step 3: database configuration
 const myDbConnection = mysql.createPool({
-  host: "localhost",
-  user: "augUser",
-  password: "augUserPassword",
-  database: "augDatabase",
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
   connectionLimit: 10,
   waitForConnections: true,
   queueLimit: 0,
